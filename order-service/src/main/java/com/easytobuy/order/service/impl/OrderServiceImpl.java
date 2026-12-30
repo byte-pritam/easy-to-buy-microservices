@@ -1,7 +1,9 @@
 package com.easytobuy.order.service.impl;
 
 import com.easytobuy.order.OrderRepository;
-import com.easytobuy.order.client.ShopClient;
+import com.easytobuy.order.client.CustomerClient;
+import com.easytobuy.order.client.InventoryClient;
+import com.easytobuy.order.client.ProductClient;
 import com.easytobuy.order.dto.request.CreateOrderRequest;
 import com.easytobuy.order.dto.request.OrderItemRequest;
 import com.easytobuy.order.dto.response.OrderResponse;
@@ -12,9 +14,9 @@ import com.easytobuy.order.service.OrderService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import com.easytobuy.order.client.ShopClient.Customer;
-import com.easytobuy.order.client.ShopClient.Product;
-import com.easytobuy.order.client.ShopClient.Reservation;
+import com.easytobuy.order.client.CustomerClient.Customer;
+import com.easytobuy.order.client.ProductClient.Product;
+import com.easytobuy.order.client.InventoryClient.ReservationResponse;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -23,13 +25,20 @@ public class OrderServiceImpl implements OrderService {
 
     private final OrderRepository repository;
     private final OrderMapper orderMapper;
-    private final ShopClient shopClient;
+    private final CustomerClient customerClient;
+    private final ProductClient productClient;
+    private final InventoryClient inventoryClient;
 
     @Autowired
-    OrderServiceImpl(OrderRepository orderRepository, OrderMapper orderMapper, ShopClient shopClient){
+    OrderServiceImpl(OrderRepository orderRepository, OrderMapper orderMapper,
+                     CustomerClient customerClient,
+                     ProductClient productClient,
+                     InventoryClient inventoryClient){
         this.repository = orderRepository;
         this.orderMapper = orderMapper;
-        this.shopClient = shopClient;
+        this.customerClient = customerClient;
+        this.productClient = productClient;
+        this.inventoryClient = inventoryClient;
     }
 
     // create order
@@ -37,14 +46,14 @@ public class OrderServiceImpl implements OrderService {
     @Transactional
     public OrderResponse createOrder(CreateOrderRequest request) {
     // Step 1 Get Customer details
-       Customer customer = shopClient.customer(request.customerId());
+       Customer customer = customerClient.getCustomer(request.customerId());
 
     // Strep 2 Create order entity
         Order order = new Order(customer.customerId(), customer.address());
 
         // Step fetch product details
         for(OrderItemRequest item : request.items()){
-            Product product = shopClient.product(item.productId());
+            Product product = productClient.getProduct(item.productId());
             if(!product.active()){
                 throw new ResponseStatusException(HttpStatus.CONFLICT,
                         "Product is not active");
@@ -60,7 +69,7 @@ public class OrderServiceImpl implements OrderService {
         // save oder
         repository.saveAndFlush(order);
         // reserver order
-        Reservation reservation = shopClient.reserve(order.getOrderId(), request.items());
+        ReservationResponse reservation = inventoryClient.reserveStock(order.getOrderId(), request.items()) ;
         if(reservation == null || !reservation.status().equals("RESERVED")){
             throw new ResponseStatusException(HttpStatus.CONFLICT,
                     "Stock was not reserved");
@@ -89,7 +98,7 @@ public class OrderServiceImpl implements OrderService {
                     "Only created order can be cancelled");
         }
         // step 3 release inventory
-        Reservation reservation = shopClient.release(orderId);
+        ReservationResponse reservation = inventoryClient.releaseStock(orderId);
         if(reservation == null || !reservation.status().equals("RELEASED")){
             throw new ResponseStatusException(HttpStatus.CONFLICT,
                     "Stock was not released "+orderId);
