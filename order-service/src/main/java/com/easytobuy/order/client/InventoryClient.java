@@ -1,6 +1,7 @@
 package com.easytobuy.order.client;
 
 import com.easytobuy.order.dto.request.OrderItemRequest;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cloud.client.loadbalancer.LoadBalanced;
 import org.springframework.stereotype.Component;
@@ -9,6 +10,7 @@ import org.springframework.web.client.RestClient;
 import java.util.List;
 
 @Component
+@Slf4j
 public class InventoryClient {
 
     private final RestClient restClient;
@@ -29,6 +31,7 @@ public class InventoryClient {
     ){}
 // API call Reserver stock
     public ReservationResponse reserveStock(Long orderId, List<OrderItemRequest> items){
+        log.info("RestClient call to inventory service from order to reserve stock");
         return restClient.put()
                 .uri("/reservations/{orderId}",orderId)
                 .body(new InventoryReserveRequest(items))
@@ -37,6 +40,7 @@ public class InventoryClient {
     }
     // Release stock
     public  ReservationResponse releaseStock(Long orderId){
+        log.info("RestClient call to inventory service from order to release stock");
         return restClient.post()
                 .uri("/reservations/{orderId}/release",orderId)
                 .retrieve()
@@ -46,6 +50,7 @@ public class InventoryClient {
     //Get reservation details
 
     public ReservationResponse getReservationDetails(Long orderId){
+        log.info("RestClient call to inventory service from order to get reservation details");
         return restClient.get()
                 .uri("/reservations/{orderId}", orderId)
                 .retrieve()

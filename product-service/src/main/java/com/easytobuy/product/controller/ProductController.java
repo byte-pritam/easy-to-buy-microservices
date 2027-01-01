@@ -6,6 +6,7 @@ import com.easytobuy.product.dto.request.ProductCreateRequest;
 import com.easytobuy.product.dto.response.ProductResponse;
 import com.easytobuy.product.service.ProductService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -16,6 +17,8 @@ import java.util.List;
 public class ProductController {
 
     private ProductService productService;
+    @Value(("${server.port}"))
+    String port;
 
     @Autowired
     public ProductController(ProductService productService){
@@ -31,6 +34,7 @@ public class ProductController {
     @Operation(summary = "Get a product")
     @GetMapping("/{productId}")
     public ProductResponse getProductById(@PathVariable Long productId){
+        System.out.println("Port no using : "+port);
         return productService.getProductById(productId);
     }
 

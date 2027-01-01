@@ -5,6 +5,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import com.easytobuy.order.dto.request.CreateOrderRequest;
 import com.easytobuy.order.dto.response.OrderResponse;
 import com.easytobuy.order.service.OrderService;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -12,6 +13,7 @@ import org.springframework.web.bind.annotation.*;
 @Tag(name = "Orders")
 @RestController
 @RequestMapping("/api/v1/orders")
+@Slf4j
 public class OrderController {
 
     private final OrderService orderService;

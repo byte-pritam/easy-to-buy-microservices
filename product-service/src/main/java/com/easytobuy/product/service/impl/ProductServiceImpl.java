@@ -6,12 +6,14 @@ import com.easytobuy.product.entity.Product;
 import com.easytobuy.product.mapper.ProductMapper;
 import com.easytobuy.product.repository.ProductRepository;
 import com.easytobuy.product.service.ProductService;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 
 @Service
+@Slf4j
 public class ProductServiceImpl implements ProductService {
 
     private ProductRepository productRepository;
@@ -26,18 +28,19 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     public ProductResponse saveProduct(ProductCreateRequest request) {
-
+        log.info("Product saved : {}", request);
         return productMapper.toProductResponse( productRepository.save(productMapper.toProductEntity(request)));
     }
 
     @Override
     public List<ProductResponse> getAllProducts() {
+        log.info("Retured all products ");
         return productMapper.toProductResponseList(productRepository.findAll());
     }
 
     @Override
     public ProductResponse getProductById(Long productId) {
-
+        log.info("Product details return for prodctId :{}", productId);
         return productMapper.toProductResponse(productRepository.findById(productId)
                 .orElseThrow(() -> new RuntimeException("Product not found :"+productId)));
     }
@@ -51,6 +54,7 @@ public class ProductServiceImpl implements ProductService {
         product.setPrice(request.price());
         product.setCategory(request.category());
         product.setActive(request.active());
+        log.info("Product updated for productID :{}, product detais: {}", productId, product);
         return productMapper.toProductResponse( productRepository.save(product));
     }
 

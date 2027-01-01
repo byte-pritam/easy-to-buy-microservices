@@ -1,5 +1,6 @@
 package com.easytobuy.order.config;
 
+import com.easytobuy.order.interceptor.CorrelationIdInterceptor;
 import org.springframework.cloud.client.loadbalancer.LoadBalanced;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -10,6 +11,7 @@ import org.springframework.web.client.RestClient;
 @Configuration
 public class RestClientConfig {
 
+    // Normal RestClient for Eureka and direct URLs
     @Bean
     @Primary
     @Scope("prototype")
@@ -17,12 +19,13 @@ public class RestClientConfig {
         return RestClient.builder();
     }
 
-
+    // Load-balanced RestClient for microservices
     @Bean
     @LoadBalanced
     @Scope("prototype")
-    public RestClient.Builder loadBalancedRestClientBuilder() {
+    public RestClient.Builder loadBalancedRestClientBuilder(CorrelationIdInterceptor correlationIdInterceptor) {
 
-        return RestClient.builder();
+        return RestClient.builder()
+                .requestInterceptor(correlationIdInterceptor);
     }
 }
